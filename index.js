@@ -277,6 +277,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border-radius:
   <form id="regForm">
     <label>邮箱名（@${esc(domain || "你的域名")}）</label><input id="regName" placeholder="例如 alice" autocomplete="off" required>
     <label>密码（至少 6 位，请记住，无法找回）</label><input id="regPass" type="password" minlength="6" required>
+    <label>邀请码</label><input id="regInvite" placeholder="请输入邀请码" autocomplete="off" required>
     <button type="submit">创建邮箱</button>
   </form>
   <form id="logForm" class="hide">
@@ -310,7 +311,7 @@ function switchTab(reg){
 }
 $('tabReg').onclick=()=>switchTab(true); $('tabLog').onclick=()=>switchTab(false);
 $('regForm').onsubmit=async e=>{e.preventDefault();try{
-  const j=await api('/api/register',{name:$('regName').value.trim(),password:$('regPass').value});
+  const j=await api('/api/register',{name:$('regName').value.trim(),password:$('regPass').value,invite:$('regInvite').value.trim()});
   current=j.address; await loadInbox();
 }catch(err){show(err.message,true)}};
 $('logForm').onsubmit=async e=>{e.preventDefault();try{
@@ -364,6 +365,8 @@ export default {
       try { body = await request.json(); } catch { return json({ error: "请求格式错误" }, 400); }
       const name = String(body.name || "").trim().toLowerCase();
       const password = String(body.password || "");
+      const inviteHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(body.invite || "").trim().toUpperCase())))].map(b => b.toString(16).padStart(2, "0")).join("");
+      if (inviteHash !== "513b04a862b7d9a952077a7dd4a58c866ceb61efe9a675964081f1a6a33a8656") return json({ error: "邀请码不正确" }, 403);
       if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(name)) return json({ error: "邮箱名需 3-32 位，字母/数字开头，只能用小写字母、数字、点、下划线、短横线" }, 400);
       if (password.length < 6 || password.length > 128) return json({ error: "密码长度需 6-128 位" }, 400);
       const address = name + "@" + domain;
