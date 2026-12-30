@@ -1,0 +1,10 @@
+name = "cf-mailbox-app"
+main = "index.js"
+compatibility_date = "2025-05-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cf-mailbox-db"
+
+[vars]
+MAIL_DOMAIN = "haishuo521.cc.cd"
